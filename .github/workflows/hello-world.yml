@@ -1,0 +1,43 @@
+name: Hello World DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    name: Job 1 - Hello & Environment Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate greeting file
+        run: |
+          echo "Hello from DevSecOps Pipeline - Module 1!" > hello-output.txt
+          echo "Node version: $(node -v)" >> hello-output.txt
+          cat hello-output.txt
+
+      - name: Upload greeting artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-artifact
+          path: hello-output.txt
+
+  verify:
+    name: Job 2 - Verify After Hello
+    runs-on: ubuntu-latest
+    needs: hello
+    steps:
+      - name: Confirm sequential execution
+        run: |
+          echo "Job 2 started only after Job 1 (hello) succeeded thanks to 'needs: hello'!"
